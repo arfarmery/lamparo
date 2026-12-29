@@ -87,7 +87,7 @@ function draw(plan) {
   ];
   const winner = plan.venue_id && plan.options.find((o) => o.id === plan.venue_id);
   if (plan.venue_id) parts.push(el("h2", {}, "It's decided"), winner ? decided(winner) : el("p", { className: "card" }, "A place has been chosen."));
-  if (!me) parts.push(joinForm(plan)); else parts.push(answer(me));
+  if (!me) parts.push(joinForm(plan)); else parts.push(answer(me, plan.host));
   if (!plan.venue_id) {
     parts.push(el("h2", {}, me ? "Vote for as many as you like" : "The places so far"));
     if (!plan.options.length) parts.push(el("p", { className: "card" }, "No places yet. Check back soon."));
@@ -120,10 +120,11 @@ function place(o, me) {
     : el("span", { className: "soft" }, count));
 }
 
-function answer(me) {
+function answer(me, host) {
   const choose = (going, words) => el("button", { "aria-pressed": String(me.going === going),
     onclick: () => me.going !== going && act(() => ask("guest_answer", { p_key: secret, p_going: going })) }, words);
-  return el("div", { className: "card" }, el("p", {}, `Hi ${me.name}, are you in?`), el("div", { className: "row" }, choose(true, "I'm in"), choose(false, "Can't make it")));
+  return el("div", { className: "card" }, el("p", {}, `Hi ${me.name}, are you in?`),
+    me.going && el("p", { className: "soft" }, me.confirmed ? "You're confirmed. See you there." : `Waiting for ${host} to confirm you.`), el("div", { className: "row" }, choose(true, "I'm in"), choose(false, "Can't make it")));
 }
 
 function joinForm(plan) {
